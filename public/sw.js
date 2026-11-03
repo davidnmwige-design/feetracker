@@ -1,10 +1,11 @@
-const CACHE_NAME = 'elimupay-v1'
+const CACHE_NAME = 'elimupay-v2'
 const STATIC_ASSETS = [
   '/',
   '/login',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
+  '/apple-touch-icon.png',
   '/favicon.ico'
 ]
 

@@ -25,8 +25,7 @@ export const metadata: Metadata = {
     canonical: APP_URL,
   },
   icons: {
-    icon: '/favicon.ico',
-    apple: '/icon-192.png',
+    apple: '/apple-touch-icon.png',
   },
   appleWebApp: {
     capable: true,
@@ -48,7 +47,6 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <script dangerouslySetInnerHTML={{ __html: `(function(){var t=localStorage.getItem('ep-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)})()` }} />
-        <link rel="apple-touch-icon" href="/icon-192.png" />
         <meta name="theme-color" content="#0a1f4e" />
         <PlausibleAnalytics />
       </head>

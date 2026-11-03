@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { PhoneCall, MessageSquareText, EyeOff } from 'lucide-react'
 import PricingSection from '@/components/PricingSection'
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://feetracker.co.ke'
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://elimupay.co.ke'
 
 export const metadata: Metadata = {
   title: 'Elimu Pay - School Fee Management',
@@ -119,13 +120,15 @@ export default function Home() {
           <div style={{fontSize: '10px', textTransform: 'uppercase' as const, letterSpacing: '2px', color: '#c8a84b', marginBottom: '10px'}}>The problem</div>
           <h2 style={{fontSize: '26px', fontWeight: 700, color: '#0f172a', marginBottom: '28px', fontFamily: 'Georgia, serif'}}>Does this sound familiar?</h2>
           <div className="land-grid-3" style={{display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px'}}>
-            {[
-              ['Parents calling all day', 'Your bursar spends hours answering "Did you receive my payment?" instead of doing real work.'],
-              ['Manual MPESA checking', 'Scrolling through hundreds of MPESA messages and updating Excel sheets by hand every single day.'],
-              ['No real-time visibility', 'The principal has no idea how much has been collected until the bursar prepares a report manually.'],
-            ].map(([title, desc]) => (
+            {([
+              [PhoneCall, 'Parents calling all day', 'Your bursar spends hours answering "Did you receive my payment?" instead of doing real work.'],
+              [MessageSquareText, 'Manual MPESA checking', 'Scrolling through hundreds of MPESA messages and updating Excel sheets by hand every single day.'],
+              [EyeOff, 'No real-time visibility', 'The principal has no idea how much has been collected until the bursar prepares a report manually.'],
+            ] as const).map(([Icon, title, desc]) => (
               <div key={title} style={{background: '#fff', borderRadius: '8px', padding: '20px', border: '1px solid #e2e8f0'}}>
-                <div style={{width: '36px', height: '36px', background: '#0a1f4e', borderRadius: '6px', marginBottom: '12px'}} />
+                <div style={{width: '36px', height: '36px', background: '#0a1f4e', color: '#c8a84b', borderRadius: '6px', marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                  <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                </div>
                 <h3 style={{fontSize: '13px', fontWeight: 700, color: '#0f172a', marginBottom: '6px'}}>{title}</h3>
                 <p style={{fontSize: '12px', color: '#64748b', lineHeight: 1.6}}>{desc}</p>
               </div>
