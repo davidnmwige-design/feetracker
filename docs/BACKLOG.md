@@ -52,14 +52,13 @@ hooks rules). Not fixed yet, on purpose: `feature/production-hardening`
 fixing them on main first would turn its rebase into 18 conflicts. Fix them
 once EP-6 has landed.
 
-## EP-5 A database file is committed
+## EP-5 A database file is committed (done)
 
 Removed from the repository 31/12/2026, and `*.db` is ignored. It is a SQLite
-file from June (one school, 5 students, 6 payments, counted without reading
-the rows). It stays in git history: whether those rows are real decides whether
-the history is rewritten, which means a force-push to `main` and every branch,
-so that is David's call. If they are real, rewrite with `git filter-repo
---path prisma/dev.db --invert-paths` and tell everyone with a clone.
+file from June: one test school and 5 students, all 5 of whose names are in the
+repository's own sample files, so it holds the sample data, not real records.
+It stays in history; nothing there needs rewriting. Checked without copying the
+rows anywhere: only the school's name and the match count were read.
 
 ## EP-6 `feature/production-hardening` has not shipped
 
