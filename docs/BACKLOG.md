@@ -27,9 +27,8 @@ database to an empty one, saved as the first migration, then
 
 After `npm audit fix` (30/12/2026), production dependencies still report:
 
-- `xlsx` 0.18.5 (high: prototype pollution, ReDoS). No fixed version on npm;
-  SheetJS publishes 0.20.3 from its own CDN. Or move the Excel import to
-  `exceljs`. High: due by 06/01/2027.
+- ~~`xlsx` 0.18.5 (high: prototype pollution, ReDoS).~~ Fixed 30/12/2026:
+  SheetJS 0.20.3 from the vendor's own release site (npm stops at 0.18.5).
 - `nodemailer` 7.0.13 (SMTP and header injection fixed in 8.0.9+; latest 11.4.1).
   A major: read the changelog and test sending.
 - `exceljs` 4.4.0 pulls `unzipper` (high: Zip Slip) and `uuid`.
