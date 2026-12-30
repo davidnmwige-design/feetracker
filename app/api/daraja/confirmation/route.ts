@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { decrypt } from '@/lib/encrypt'
 import { sendEmail, paymentConfirmationHtml } from '@/lib/email'
 import { logAudit } from '@/lib/audit'
+import { matchDarajaPayment } from '@/lib/darajaMatch'
 
 const ACCEPTED = { ResultCode: 0, ResultDesc: 'Accepted' }
 
@@ -40,34 +41,10 @@ export async function POST(req: Request) {
       }
     }
 
-    // 3. Attempt to match student
-    const ref = (BillRefNumber || '').trim().replace(/\s+/g, '').toUpperCase()
-    let matchedStudent: (typeof school.students)[0] | null = null
-
-    if (ref) {
-      // Step 1: exact admNo match
-      matchedStudent = school.students.find(
-        s => (s.admNo || '').trim().toUpperCase() === ref
-      ) ?? null
-
-      // Step 2: partial match
-      if (!matchedStudent) {
-        matchedStudent = school.students.find(s => {
-          const admNo = (s.admNo || '').trim().toUpperCase()
-          return admNo.includes(ref) || ref.includes(admNo)
-        }) ?? null
-      }
-    }
-
-    // Step 3: phone match
-    if (!matchedStudent && MSISDN) {
-      const phone = String(MSISDN).replace(/\D/g, '')
-      matchedStudent = school.students.find(s => {
-        const p1 = (s.parentPhone || '').replace(/\D/g, '')
-        const p2 = (s.parent2Phone || '').replace(/\D/g, '')
-        return (p1 && phone.endsWith(p1.slice(-9))) || (p2 && phone.endsWith(p2.slice(-9)))
-      }) ?? null
-    }
+    // 3. Attempt to match student: only when exactly one student fits
+    //    (lib/darajaMatch.ts). Otherwise the payment waits, unmatched, for
+    //    the school to place by hand.
+    const { student: matchedStudent } = matchDarajaPayment(school.students, BillRefNumber, MSISDN)
 
     // 4. Create payment record
     const senderName = [FirstName, MiddleName, LastName].filter(Boolean).join(' ').trim()

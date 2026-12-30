@@ -36,8 +36,20 @@ Staging overrides:
 **Production:** Neon `main` branch  
 **Staging:** Create a Neon branch at neon.tech → your project → Branches → New Branch
 
-The build script runs `prisma db push` automatically on every Vercel deployment,
-so schema migrations apply to whichever database the branch connects to.
+The build does **not** change the database. It used to run
+`prisma db push --accept-data-loss` on every deployment, which lets Prisma drop
+columns or tables, and their data, whenever the schema file and the live
+database disagree. Schema changes are now applied on purpose, before the
+deployment that needs them:
+
+1. Check the change against a Neon branch copied from production first.
+2. Run `npx prisma db push` (never with `--accept-data-loss`) against the
+   database you mean, with `DATABASE_URL` set for that database only. If Prisma
+   warns that data would be lost, stop and plan the change.
+3. Then deploy the code.
+
+Moving to versioned migrations (`prisma migrate deploy`) needs a baseline of the
+live schema first; see EP-2 in `docs/BACKLOG.md`.
 
 ## Health Monitoring
 
