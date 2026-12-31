@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import type { SendMailOptions } from 'nodemailer/lib/mailer'
 
 function createTransporter() {
   const user = process.env.EMAIL_USER?.trim()
@@ -52,8 +53,10 @@ export async function sendEmail(opts: EmailOptions): Promise<void> {
   }
 
   const fromName = opts.fromName || 'Elimu Pay'
-  const mailOptions: nodemailer.SendMailOptions = {
-    from: `"${fromName}" <${user}>`,
+  const mailOptions: SendMailOptions = {
+    // An address object, so nodemailer quotes the name itself: a school name
+    // with a quote mark in it cannot break the From header.
+    from: { name: fromName, address: user },
     to: opts.to,
     subject: opts.subject,
     html: opts.html,

@@ -16,33 +16,49 @@ the same release; shipping the check alone would ignore every real payment.
 
 ## EP-2 The schema has no migration history to deploy from
 
-`prisma/migrations` holds three migrations from May 2026; every later change
-went in through `db push`. `prisma migrate deploy` (used on
-`feature/production-hardening`) would try to replay those against the live
-database. Fix: baseline the live schema (`prisma migrate diff` from the live
-database to an empty one, saved as the first migration, then
-`prisma migrate resolve --applied`), and only then switch the build.
+Code side done 31/12/2026: `20261231000000_catch_up_with_db_push` brings the
+May migrations up to `prisma/schema.prisma`, and `npm run db:check-migrations`
+proves the set rebuilds the schema on an empty local database (and fails
+without the new migration). What remains needs production access: compare the
+live schema read-only, then `prisma migrate resolve --applied` for each
+migration (steps in `DEPLOYMENT.md`, "Moving to versioned migrations"). The
+build still does not touch the database, and should not until that is done.
 
 ## EP-3 Packages with advisories that need a major upgrade
 
-After `npm audit fix` (30/12/2026), production dependencies still report:
-
 - ~~`xlsx` 0.18.5 (high: prototype pollution, ReDoS).~~ Fixed 30/12/2026:
   SheetJS 0.20.3 from the vendor's own release site (npm stops at 0.18.5).
-- `nodemailer` 7.0.13 (SMTP and header injection fixed in 8.0.9+; latest 11.4.1).
-  A major: read the changelog and test sending.
-- `exceljs` 4.4.0 pulls `unzipper` (high: Zip Slip) and `uuid`.
+- ~~`nodemailer` 7.0.13 (high).~~ Fixed 31/12/2026: 11.4.1. next-auth's
+  `@auth/core` still declares nodemailer up to 8 as an optional peer; this app
+  uses no next-auth email sign-in, so an `overrides` entry gives it the same
+  11.4.1. `tests/email.test.ts` checks sending on 11 (From header, PDF
+  attachment, refusal of a non-address).
+- ~~`exceljs` 4.4.0 pulls `unzipper` 0.10 (high: Zip Slip) and `uuid` 8.~~
+  Fixed 31/12/2026 with `overrides`: `unzipper` 0.12.5 and `uuid` 11.1.1
+  (exceljs 4.4.0 is its latest release). The app only writes workbooks with
+  exceljs; reading goes through SheetJS.
+- Left: `glob` and `minimatch` (moderate) inside `@sentry/nextjs` 10's build
+  plugin. They run at build time only. The fix is `@sentry/nextjs` 11, a major;
+  Sentry is installed but not reporting (no DSN in use), so that upgrade goes
+  with switching Sentry on, not before.
 
 ## EP-4 `npm run lint` is broken
 
-The script runs `next lint`, which Next.js 16 removed. Replace it with
-`eslint .` and fix what it reports.
+The command is fixed (31/12/2026): `eslint .` replaces `next lint`, which
+Next.js 16 removed. It now runs and reports 208 errors and 48 warnings in 43
+files (163 are `no-explicit-any`, 29 unescaped quote marks in JSX, 14 React
+hooks rules). Not fixed yet, on purpose: `feature/production-hardening`
+(EP-6) changes 18 of those 43 files and already switches to `eslint .`, so
+fixing them on main first would turn its rebase into 18 conflicts. Fix them
+once EP-6 has landed.
 
-## EP-5 A database file is committed
+## EP-5 A database file is committed (done)
 
-`prisma/dev.db` is in the repository. Find out what it holds (without copying
-it anywhere), remove it from the repository and from history if it holds real
-records, and add `*.db` to `.gitignore`.
+Removed from the repository 31/12/2026, and `*.db` is ignored. It is a SQLite
+file from June: one test school and 5 students, all 5 of whose names are in the
+repository's own sample files, so it holds the sample data, not real records.
+It stays in history; nothing there needs rewriting. Checked without copying the
+rows anywhere: only the school's name and the match count were read.
 
 ## EP-6 `feature/production-hardening` has not shipped
 

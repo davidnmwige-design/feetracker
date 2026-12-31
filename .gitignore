@@ -43,3 +43,7 @@ next-env.d.ts
 /lib/generated/prisma
 
 .vercel
+
+# Local SQLite databases (EP-5)
+*.db
+*.db-journal
